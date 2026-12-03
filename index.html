@@ -1349,6 +1349,169 @@ function closeNom() {
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА ПОБЕДИТЕЛЕЙ 2025 === -->
+<!-- === ИНТЕРАКТИВНЫЙ ПЕРСОНАЖ «ЧЕЙ ПАЛПИ?» СПРАВА СНИЗУ === -->
+<style>
+  /* Кнопка-подсказка в правом нижнем углу */
+  .palpi-trigger {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 900;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2px solid #ffb74d;
+    background: linear-gradient(135deg, #ff8f00 0%, #bf360c 100%);
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(255, 106, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+    animation: palpiHintPulse 2.2s infinite ease-in-out;
+  }
+
+  .palpi-trigger:hover {
+    transform: scale(1.14) rotate(8deg);
+    box-shadow: 0 0 28px rgba(255, 183, 77, 0.9);
+  }
+
+  @keyframes palpiHintPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+
+  /* Контейнер выпрыгивающего персонажа */
+  .palpi-character-box {
+    position: fixed;
+    right: 20px;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: none;
+    transform: translateY(120%) scale(0.7) rotate(12deg);
+    opacity: 0;
+    transition:
+      transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.25s ease;
+  }
+
+  /* Активное состояние — мультяшный вылет с отскоком */
+  .palpi-character-box.active {
+    pointer-events: auto;
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  /* Облачко диалога «Чей палпи?» */
+  .palpi-bubble {
+    background: #fff8ee;
+    color: #1a0d05;
+    border: 3px solid #ff6a00;
+    border-radius: 20px;
+    padding: 12px 20px;
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 106, 0, 0.5);
+    position: relative;
+    margin-bottom: 12px;
+    margin-right: 25px;
+    cursor: pointer;
+    transform-origin: bottom right;
+    animation: bubbleWobble 2.5s infinite ease-in-out;
+  }
+
+  /* Хвостик облачка */
+  .palpi-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    right: 28px;
+    border-width: 14px 12px 0 0;
+    border-style: solid;
+    border-color: #ff6a00 transparent transparent transparent;
+  }
+
+  .palpi-bubble::before {
+    content: "";
+    position: absolute;
+    bottom: -9px;
+    right: 30px;
+    border-width: 11px 9px 0 0;
+    border-style: solid;
+    border-color: #fff8ee transparent transparent transparent;
+    z-index: 2;
+  }
+
+  @keyframes bubbleWobble {
+    0%, 100% { transform: rotate(-2deg) scale(1); }
+    50% { transform: rotate(2deg) scale(1.04); }
+  }
+
+  /* Картинка персонажа PNG */
+  .palpi-img {
+    width: 210px;
+    max-width: 55vw;
+    height: auto;
+    display: block;
+    cursor: pointer;
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.9));
+    transition: transform 0.2s;
+  }
+
+  .palpi-img:hover {
+    transform: scale(1.04) rotate(-2deg);
+  }
+
+  @media (max-width: 600px) {
+    .palpi-trigger { width: 46px; height: 46px; font-size: 20px; right: 14px; bottom: 14px; }
+    .palpi-character-box { right: 10px; }
+    .palpi-bubble { font-size: 16px; padding: 10px 16px; margin-right: 15px; }
+    .palpi-img { width: 165px; }
+  }
+</style>
+
+<script>
+(function() {
+  // Удаляем дубликаты, если скрипт запускался ранее
+  document.querySelectorAll('.palpi-trigger, .palpi-character-box').forEach(el => el.remove());
+
+  // 1. Создаём кнопку-подсказку справа снизу
+  const trigger = document.createElement('button');
+  trigger.className = 'palpi-trigger';
+  trigger.title = 'Нажми на подсказку';
+  trigger.innerHTML = '🧃'; // Можете поменять на '?'
+
+  // 2. Создаём контейнер персонажа
+  const charBox = document.createElement('div');
+  charBox.className = 'palpi-character-box';
+  charBox.innerHTML = `
+    <div class="palpi-bubble">Чей палпи?</div>
+    <img src="palpi.png" alt="Персонаж" class="palpi-img">
+  `;
+
+  document.body.append(trigger, charBox);
+
+  // Логика появления и скрытия
+  function togglePalpi() {
+    const isOpen = charBox.classList.toggle('active');
+    trigger.style.opacity = isOpen ? '0' : '1';
+    trigger.style.pointerEvents = isOpen ? 'none' : 'auto';
+  }
+
+  trigger.addEventListener('click', togglePalpi);
+  charBox.addEventListener('click', togglePalpi);
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА ПЕРСОНАЖА «ЧЕЙ ПАЛПИ?» === -->
 
 
 </html>
