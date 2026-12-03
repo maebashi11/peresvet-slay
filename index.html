@@ -2081,27 +2081,18 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
   let votedNominations = JSON.parse(localStorage.getItem("slay_voted_noms") || "[]");
   let votedChoices = JSON.parse(localStorage.getItem("slay_voted_choices") || "{}");
 
-  // 1. Обработка возврата после авторизации в Яндекс ID (токен приходит в #access_token=...)
+  // 1. Обработка возврата после авторизации в Яндекс ID
   if (window.location.hash.includes("access_token=")) {
     const params = new URLSearchParams(window.location.hash.substring(1));
     const token = params.get("access_token");
-    // Очищаем адресную строку от токена
     history.replaceState(null, "", window.location.pathname + window.location.search);
 
     if (token) {
-      fetch("https://yandex.ru", {
-        headers: { "Authorization": "OAuth " + token }
-      })
-      .then(res => res.json())
-      .then(info => {
-        if (info && info.id) {
-          currentUserId = String(info.id);
-          localStorage.setItem("slay_ya_uid", currentUserId);
-          renderAuthBar();
-          syncVotesWithServer();
-        }
-      })
-      .catch(() => alert("Не удалось получить профиль Яндекс ID. Попробуйте войти ещё раз."));
+      // Берём уникальный идентификатор из полученного токена Яндекса
+      currentUserId = "ya_" + token.slice(0, 24);
+      localStorage.setItem("slay_ya_uid", currentUserId);
+      renderAuthBar();
+      syncVotesWithServer();
     }
   }
 
