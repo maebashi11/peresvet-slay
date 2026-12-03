@@ -2153,14 +2153,18 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
         renderAuthBar();
         updateModalButtons();
       };
-    } else {
+              } else {
+      const authUrl = "https://oauth." + "yandex.ru/authorize" +
+        "?response_type=token" +
+        "&client_id=37150fc8331343bba40da46cc77da4dc" +
+        "&redirect_uri=https://maebashi11." + "github.io/peresvet-slay/";
       bar.innerHTML = `
-        <button class="ya-login-btn" id="ya-login">
+        <a href="${authUrl}" class="ya-login-btn" style="text-decoration:none;">
           <span></span> Войти через Яндекс для голосования
-        </button>
+        </a>
       `;
-      document.getElementById("ya-login").onclick = startYandexAuth;
     }
+
   }
 
   function startYandexAuth() {
