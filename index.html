@@ -1189,5 +1189,166 @@ function closeNom() {
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА ЛЕНТЫ === -->
+<!-- === БЛОК ПОБЕДИТЕЛЕЙ 2025 ГОДА (ВСЕ 3 СРАЗУ НА ВИДУ БЕЗ ЛИСТАНИЯ) === -->
+<style>
+  .winners-2025-section {
+    position: relative;
+    z-index: 2;
+    max-width: 1050px;
+    margin: 95px auto 40px;
+    padding: 50px 15px 30px;
+    border-top: 1px solid rgba(140, 70, 22, 0.45);
+    text-align: center;
+  }
+  .winners-year-tag {
+    display: inline-block;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #b89f8d;
+    margin-bottom: 10px;
+  }
+  .winners-2025-title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #ffb74d;
+    text-shadow: 0 0 18px rgba(255, 106, 0, 0.45);
+    margin-bottom: 45px;
+  }
+  /* Все 3 победителя всегда стоят в ряд и видны сразу без листания */
+  .winners-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 24px;
+    align-items: end;
+    overflow: visible !important;
+  }
+  .winner-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+  .winner-photo-wrap {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 11 / 12;
+    position: relative;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  }
+  .winner-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 16px 16px 0 0;
+    position: relative;
+    z-index: 2;
+  }
+  .winner-placeholder {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 111, 0, 0.22) 0%, rgba(15, 8, 4, 0.1) 75%);
+    border-radius: 50% 50% 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    opacity: 0.45;
+    z-index: 1;
+  }
+  .winner-nom-label {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9e8a7b;
+    margin-bottom: 6px;
+  }
+  .winner-nick {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    word-break: break-word;
+  }
+  .winner-line {
+    width: 80%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #ff6a00 50%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.75;
+  }
+  .winner-sub {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #ff6a00;
+  }
+  /* Компактный масштаб для телефонов, чтобы все 3 оставались в одном ряду */
+  @media (max-width: 650px) {
+    .winners-grid { gap: 10px; }
+    .winners-2025-title { font-size: 24px; margin-bottom: 30px; }
+    .winner-nom-label { font-size: 9px; letter-spacing: 0.5px; }
+    .winner-nick { font-size: 14px; margin-bottom: 10px; }
+    .winner-sub { font-size: 10px; }
+    .winner-placeholder { font-size: 32px; }
+  }
+</style>
+
+<script>
+(function() {
+  // === ВПИШИТЕ СЮДА ИМЕНА И НАЗВАНИЯ ФОТО ПОБЕДИТЕЛЕЙ 2025 ГОДА ===
+  const winners2025 = [
+    { nomination: "АХУЕНСКИ KING", name: "Имя 1", photo: "w1.jpg", sub: "Король 2025", icon: "👑" },
+    { nomination: "АХУЕНСКИ QUEEN", name: "Имя 2", photo: "w2.jpg", sub: "Королева 2025", icon: "👸" },
+    { nomination: "ЧЕЛОВЕК-МЕМ ГОДА", name: "Имя 3", photo: "w3.jpg", sub: "Главный мем 2025", icon: "🤡" }
+  ];
+
+  const old = document.querySelector('.winners-2025-section');
+  if (old) old.remove();
+
+  const section = document.createElement('section');
+  section.className = 'winners-2025-section';
+  section.innerHTML = `
+    <div class="winners-year-tag">⚔️ Зал славы прошлого года ⚔️</div>
+    <h2 class="winners-2025-title">Победители 2025</h2>
+    <div class="winners-grid">
+      ${winners2025.map(w => `
+        <div class="winner-item">
+          <div class="winner-photo-wrap">
+            <div class="winner-placeholder">${w.icon}</div>
+            <img src="${w.photo}" alt="${w.name}" onerror="this.style.display='none'">
+          </div>
+          <div class="winner-nom-label">${w.nomination}</div>
+          <div class="winner-nick">${w.name}</div>
+          <div class="winner-line"></div>
+          <div class="winner-sub">${w.sub}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const wrap = document.querySelector('.wrap, .container') || document.body;
+  wrap.appendChild(section);
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА ПОБЕДИТЕЛЕЙ 2025 === -->
+
 
 </html>
