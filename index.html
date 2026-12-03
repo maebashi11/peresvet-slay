@@ -1867,5 +1867,253 @@ function closeNom() {
 })();
 </script>
 <!-- === КОНЕЦ РАЗДЕЛА ДОП. НОМИНАЦИЙ === -->
+<!-- === БЕСКОНЕЧНАЯ ЦИКЛИЧНАЯ ЛЕНТА НОМИНАЦИЙ === -->
+<style>
+  .track-wrapper {
+    position: relative;
+    max-width: 1180px;
+    margin: 15px auto 35px;
+    padding: 0 65px;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #8c4616;
+    background: rgba(18, 9, 4, 0.95);
+    color: #ffb74d;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+  }
+
+  .nav-arrow:hover {
+    background: #ff6a00;
+    color: #000;
+    border-color: #ffe082;
+    box-shadow: 0 0 22px rgba(255, 106, 0, 0.8);
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .nav-prev { left: 8px; }
+  .nav-next { right: 8px; }
+
+  .grid, .nominations-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 32px !important;
+    overflow-x: auto !important;
+    padding: 45px 0 !important;
+    scrollbar-width: none;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+  }
+
+  .grid::-webkit-scrollbar, .nominations-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .grid .card, .nominations-grid .nom-card {
+    flex: 0 0 300px !important;
+    transform: scale(0.84) translateY(8px);
+    opacity: 0.45;
+    filter: brightness(0.35) blur(1.2px);
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease,
+      filter 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.4s ease !important;
+    position: relative;
+    z-index: 1;
+  }
+
+  .grid .card.active-slide, .nominations-grid .nom-card.active-slide {
+    transform: scale(1.08) translateY(-6px) !important;
+    opacity: 1 !important;
+    filter: brightness(1.05) blur(0px) !important;
+    border-color: #ff9800 !important;
+    box-shadow: 0 22px 50px rgba(255, 106, 0, 0.55), inset 0 0 22px rgba(255, 106, 0, 0.25) !important;
+    z-index: 10;
+  }
+
+  @media (max-width: 650px) {
+    .track-wrapper { padding: 0 46px; }
+    .grid, .nominations-grid { gap: 20px !important; padding: 35px 0 !important; }
+    .grid .card, .nominations-grid .nom-card { flex: 0 0 240px !important; }
+    .nav-arrow { width: 36px; height: 36px; font-size: 16px; }
+    .nav-prev { left: 4px; }
+    .nav-next { right: 4px; }
+  }
+</style>
+
+<script>
+(function() {
+  const track = document.querySelector('.grid, .nominations-grid');
+  if (!track) return;
+
+  // Защита от повторного клонирования при перезапуске скрипта
+  if (track.dataset.infiniteReady === 'true') return;
+  track.dataset.infiniteReady = 'true';
+
+  // Берём оригинальные 5 карточек (исключая возможные старые дубли)
+  const originals = Array.from(track.querySelectorAll('.card, .nom-card')).filter(el => !el.dataset.clone);
+  if (originals.length < 2) return;
+
+  // Клонируем весь набор карточек в начало и в конец для бесшовного бесконечного кольца
+  const beforeClones = originals.map(el => {
+    const clone = el.cloneNode(true);
+    clone.dataset.clone = 'before';
+    return clone;
+  });
+  const afterClones = originals.map(el => {
+    const clone = el.cloneNode(true);
+    clone.dataset.clone = 'after';
+    return clone;
+  });
+
+  beforeClones.forEach(c => track.insertBefore(c, originals[0]));
+  afterClones.forEach(c => track.appendChild(c));
+
+  const allSlides = Array.from(track.querySelectorAll('.card, .nom-card'));
+
+  // Настраиваем обёртку и стрелки
+  let wrapper = track.parentElement;
+  if (!wrapper.classList.contains('track-wrapper')) {
+    wrapper = document.createElement('div');
+    wrapper.className = 'track-wrapper';
+    track.parentNode.insertBefore(wrapper, track);
+    wrapper.appendChild(track);
+  }
+  wrapper.querySelectorAll('.nav-arrow').forEach(b => b.remove());
+
+  const prevBtn = document.createElement('button');
+  prevBtn.className = 'nav-arrow nav-prev';
+  prevBtn.innerHTML = '❮';
+  prevBtn.onclick = () => stepInfinite(-1);
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'nav-arrow nav-next';
+  nextBtn.innerHTML = '❯';
+  nextBtn.onclick = () => stepInfinite(1);
+
+  wrapper.prepend(prevBtn);
+  wrapper.appendChild(nextBtn);
+
+  let currentIdx = originals.length; // Начинаем с первой оригинальной карточки в центральном блоке
+  let isJumping = false;
+
+  // Вычисляем точную позицию скролла, чтобы карточка встала строго по центру
+  function getCenterScroll(idx) {
+    const target = allSlides[idx];
+    if (!target) return 0;
+    return target.offsetLeft - (track.clientWidth / 2) + (target.offsetWidth / 2);
+  }
+
+  function jumpInstant(idx) {
+    isJumping = true;
+    track.style.scrollBehavior = 'auto';
+    track.scrollLeft = getCenterScroll(idx);
+    currentIdx = idx;
+    updateFocus();
+    requestAnimationFrame(() => {
+      track.style.scrollBehavior = 'smooth';
+      isJumping = false;
+    });
+  }
+
+  function goToInfinite(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= allSlides.length) idx = allSlides.length - 1;
+    currentIdx = idx;
+    track.style.scrollBehavior = 'smooth';
+    track.scrollLeft = getCenterScroll(idx);
+  }
+
+  function stepInfinite(dir) {
+    goToInfinite(currentIdx + dir);
+  }
+
+  // Подсветка центральной карточки и бесшовная телепортация при выходе за пределы центрального блока
+  let snapTimer = null;
+  function updateFocus() {
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let minDist = Infinity;
+    let closest = currentIdx;
+
+    allSlides.forEach((slide, idx) => {
+      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+      const dist = Math.abs(center - slideCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = idx;
+      }
+      slide.classList.remove('active-slide');
+    });
+
+    currentIdx = closest;
+    if (allSlides[currentIdx]) {
+      allSlides[currentIdx].classList.add('active-slide');
+    }
+
+    if (isJumping) return;
+
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      const total = originals.length;
+      // Если докрутили до левых клонов — незаметно переносим на оригинал справа
+      if (currentIdx < total) {
+        jumpInstant(currentIdx + total);
+      }
+      // Если докрутили до правых клонов — незаметно переносим на оригинал слева
+      else if (currentIdx >= total * 2) {
+        jumpInstant(currentIdx - total);
+      } else {
+        // Доводка карточки ровно в центр после свайпа пальцем
+        goToInfinite(currentIdx);
+      }
+    }, 180);
+  }
+
+  // Клик по боковой карточке прокручивает её в центр, клик по центральной — открывает номинацию
+  allSlides.forEach((slide, idx) => {
+    slide.addEventListener('click', (e) => {
+      if (idx !== currentIdx) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        goToInfinite(idx);
+      }
+    }, true);
+  });
+
+  // Колёсико мыши крутит ленту по кругу
+  let wheelLock = false;
+  track.addEventListener('wheel', (e) => {
+    if (e.deltaY !== 0) {
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      stepInfinite(e.deltaY > 0 ? 1 : -1);
+      setTimeout(() => { wheelLock = false; }, 300);
+    }
+  }, { passive: false });
+
+  track.addEventListener('scroll', updateFocus);
+  window.addEventListener('resize', () => jumpInstant(currentIdx));
+
+  // Старт ровно по центру с «Ахуенски KING»
+  setTimeout(() => jumpInstant(originals.length), 80);
+})();
+</script>
+<!-- === КОНЕЦ БЕСКОНЕЧНОЙ ЛЕНТЫ === -->
 
 </html>
