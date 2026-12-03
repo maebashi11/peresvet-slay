@@ -1522,6 +1522,257 @@ function closeNom() {
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА ПЕРСОНАЖА «ЧЕЙ ПАЛПИ?» === -->
+<!-- === ШЕСТАЯ НОМИНАЦИЯ «ТРЕК ГОДА» СО ВСТРОЕННЫМ АУДИОПЛЕЕРОМ === -->
+<style>
+  /* Стилизация встроенного плеера в карточке претендента */
+  .track-player-box {
+    margin: 4px 12px 14px;
+    padding: 10px 12px;
+    background: #140a05;
+    border: 1px solid #6e3712;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .play-toggle-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid #ffb74d;
+    background: linear-gradient(135deg, #ff8f00 0%, #bf360c 100%);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .play-toggle-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 12px rgba(255, 106, 0, 0.7);
+  }
+
+  .track-progress-wrap {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .track-sub-title {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 11px;
+    color: #b89f8d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .track-bar {
+    width: 100%;
+    height: 5px;
+    background: #2b160a;
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .track-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff6a00, #ffb74d);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+  }
+
+  .track-time {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 10px;
+    color: #8c7361;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+
+<script>
+(function() {
+  // === 1. НАСТРОЙКА ПРЕТЕНДЕНТОВ ДЛЯ НОМИНАЦИИ «ТРЕК ГОДА» ===
+  const trackNominationData = {
+    title: "🎵 Трек года",
+    cover: "nom6.jpg", // Обложка самой номинации в ленте
+    list: [
+      {
+        name: "Автор 1 — Название трека",
+        photo: "t1.jpg",
+        audio: "track1.mp3"
+      },
+      {
+        name: "Автор 2 — Название трека",
+        photo: "t2.jpg",
+        audio: "track2.mp3"
+      }
+      // Чтобы добавить ещё трек — скопируйте блок { name: ..., photo: ..., audio: ... } выше через запятую
+    ]
+  };
+
+  // Добавляем данные в общий объект data, если он есть
+  if (typeof data !== 'undefined') {
+    data.track = trackNominationData;
+  }
+
+  // === 2. ДОБАВЛЯЕМ 6-Ю КАРТОЧКУ В ЛЕНТУ НОМИНАЦИЙ ===
+  const trackContainer = document.querySelector('.grid, .nominations-grid');
+  if (trackContainer && !document.querySelector('[data-nom="track"]')) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('data-nom', 'track');
+    card.innerHTML = `
+      <div class="card-img-box">
+        <div class="fallback-gem"></div>
+        <img src="${trackNominationData.cover}" alt="" onerror="this.style.display='none'">
+      </div>
+      <h2>${trackNominationData.title}</h2>
+    `;
+
+    // Клик открывает окно (учитывая логику фокуса ленты)
+    card.addEventListener('click', () => {
+      if (card.classList.contains('active-slide') || !document.querySelector('.active-slide')) {
+        openTrackModal();
+      }
+    });
+
+    trackContainer.appendChild(card);
+    // Обновляем скролл ленты, чтобы новая карточка подхватилась
+    trackContainer.dispatchEvent(new Event('scroll'));
+  }
+
+  // === 3. ФУНКЦИЯ ОТКРЫТИЯ ОКНА С АУДИОПЛЕЕРАМИ ===
+  let currentAudio = null;
+  let currentBtn = null;
+
+  function formatTime(sec) {
+    if (isNaN(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  window.openTrackModal = function() {
+    const modal = document.getElementById('modal');
+    const titleEl = document.getElementById('m-title');
+    const listEl = document.getElementById('m-list');
+    if (!modal || !listEl) return;
+
+    titleEl.innerText = trackNominationData.title;
+    listEl.innerHTML = trackNominationData.list.map((item, idx) => `
+      <div class="c-card" style="animation-delay: ${idx * 0.12}s">
+        <img src="${item.photo}" alt="${item.name}">
+        <p>${item.name}</p>
+        
+        <div class="track-player-box">
+          <button class="play-toggle-btn" id="play-btn-${idx}" onclick="toggleAudioTrack(${idx}, '${item.audio}')">▶</button>
+          <div class="track-progress-wrap">
+            <div class="track-sub-title">Слушать фрагмент</div>
+            <div class="track-bar" onclick="seekAudioTrack(event, ${idx})">
+              <div class="track-bar-fill" id="bar-fill-${idx}"></div>
+            </div>
+            <div class="track-time">
+              <span id="cur-time-${idx}">0:00</span>
+              <span id="dur-time-${idx}">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" onclick="alert('Голосование за трек «${item.name}» скоро откроется!')">Проголосовать</button>
+      </div>
+    `).join('');
+
+    modal.style.display = 'block';
+    requestAnimationFrame(() => modal.classList.add('show'));
+  };
+
+  // Управление воспроизведением
+  window.toggleAudioTrack = function(idx, src) {
+    const btn = document.getElementById('play-btn-' + idx);
+    const fill = document.getElementById('bar-fill-' + idx);
+    const curTime = document.getElementById('cur-time-' + idx);
+    const durTime = document.getElementById('dur-time-' + idx);
+
+    // Если нажали на уже играющий трек — ставим на паузу
+    if (currentAudio && currentBtn === btn) {
+      if (currentAudio.paused) {
+        currentAudio.play();
+        btn.innerText = '⏸';
+      } else {
+        currentAudio.pause();
+        btn.innerText = '▶';
+      }
+      return;
+    }
+
+    // Останавливаем предыдущий трек, если он играл
+    if (currentAudio) {
+      currentAudio.pause();
+      if (currentBtn) currentBtn.innerText = '▶';
+    }
+
+    const audio = new Audio(src);
+    currentAudio = audio;
+    currentBtn = btn;
+    btn.innerText = '⏸';
+
+    audio.addEventListener('loadedmetadata', () => {
+      durTime.innerText = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const pct = (audio.currentTime / audio.duration) * 100;
+        fill.style.width = pct + '%';
+        curTime.innerText = formatTime(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      btn.innerText = '▶';
+      fill.style.width = '0%';
+      curTime.innerText = '0:00';
+    });
+
+    audio.play().catch(() => {
+      alert('Не удалось загрузить файл ' + src + '. Проверь, загружен ли MP3 на GitHub.');
+      btn.innerText = '▶';
+    });
+  };
+
+  // Перемотка кликом по полоске прогресса
+  window.seekAudioTrack = function(e, idx) {
+    if (!currentAudio || currentBtn.id !== 'play-btn-' + idx || !currentAudio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    currentAudio.currentTime = (clickX / rect.width) * currentAudio.duration;
+  };
+
+  // Останавливаем музыку при закрытии окна номинации
+  const origClose = window.closeNom;
+  window.closeNom = function() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if (typeof origClose === 'function') origClose();
+  };
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА «ТРЕК ГОДА» === -->
 
 
 </html>
