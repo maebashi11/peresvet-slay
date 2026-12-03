@@ -1,335 +1,104 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>АХУЕНСКИ ПРЕМИЯ 2026</title>
-    <style>
-        :root {
-            --bg-dark: #0a0604;
-            --bg-brown: #1a0f08;
-            --card-bg: #22130a;
-            --border-bronze: #6e3b17;
-            --accent-orange: #ff6a00;
-            --accent-gold: #ffa62b;
-            --text-main: #f5ebe0;
-            --text-muted: #b89f8d;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Georgia', 'Times New Roman', serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            background-image: 
-                radial-gradient(circle at 50% 0%, #3d1d0a 0%, var(--bg-dark) 75%),
-                repeating-linear-gradient(45deg, rgba(255, 106, 0, 0.02) 0px, rgba(255, 106, 0, 0.02) 2px, transparent 2px, transparent 8px);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 40px 15px 70px;
-        }
-
-        .container {
-            max-width: 1050px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 45px;
-            border-bottom: 1px solid var(--border-bronze);
-            padding-bottom: 30px;
-        }
-
-        .crest {
-            display: inline-block;
-            padding: 5px 18px;
-            border: 1px solid var(--accent-gold);
-            background: rgba(255, 106, 0, 0.1);
-            color: var(--accent-gold);
-            font-size: 12px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-
-        h1 {
-            font-size: 46px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            color: var(--accent-gold);
-            text-shadow: 0 4px 20px rgba(255, 106, 0, 0.6), 0 2px 4px #000;
-        }
-
-        .nominations-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 25px;
-        }
-
-        .nom-card {
-            background: linear-gradient(180deg, var(--card-bg) 0%, #140a05 100%);
-            border: 2px solid var(--border-bronze);
-            border-radius: 12px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
-        }
-
-        .nom-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--accent-orange);
-            box-shadow: 0 12px 30px rgba(255, 106, 0, 0.35);
-        }
-
-        .nom-card img {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-            border-bottom: 2px solid var(--border-bronze);
-            filter: sepia(15%) contrast(105%);
-        }
-
-        .nom-card-body {
-            padding: 20px;
-            text-align: center;
-        }
-
-        .nom-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--accent-gold);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(5, 3, 2, 0.88);
-            z-index: 1000;
-            overflow-y: auto;
-            padding: 40px 15px;
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-box {
-            max-width: 720px;
-            margin: 0 auto;
-            background: var(--bg-brown);
-            border: 2px solid var(--accent-orange);
-            border-radius: 14px;
-            padding: 25px 20px;
-            position: relative;
-            box-shadow: 0 0 40px rgba(255, 106, 0, 0.35);
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 15px;
-            right: 18px;
-            background: transparent;
-            border: 1px solid var(--border-bronze);
-            color: var(--accent-gold);
-            font-size: 18px;
-            width: 34px;
-            height: 34px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .close-btn:hover {
-            background: var(--accent-orange);
-            color: #000;
-        }
-
-        .modal-header {
-            text-align: center;
-            margin-bottom: 22px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-bronze);
-        }
-
-        .modal-title {
-            font-size: 26px;
-            color: var(--accent-gold);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .candidates-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-        }
-
-        .cand-card {
-            background: var(--bg-dark);
-            border: 1px solid var(--border-bronze);
-            border-radius: 10px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .cand-card img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-bottom: 1px solid var(--border-bronze);
-        }
-
-        .cand-info {
-            padding: 14px 12px;
-            text-align: center;
-        }
-
-        .cand-name {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 12px;
-        }
-
-        .vote-btn {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--accent-orange);
-            border-radius: 6px;
-            background: linear-gradient(180deg, #ff7b1c 0%, #c44900 100%);
-            color: #fff;
-            font-family: 'Segoe UI', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .vote-btn:hover {
-            filter: brightness(1.15);
-            box-shadow: 0 0 12px rgba(255, 106, 0, 0.5);
-        }
-
-        @media (max-width: 600px) {
-            h1 { font-size: 30px; }
-            .modal-title { font-size: 22px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АХУЕНСКИ ПРЕМИЯ 2026</title>
+<style>
+  body { background: #0a0604; color: #f5ebe0; font-family: Georgia, serif; margin: 0; padding: 30px 15px; }
+  .wrap { max-width: 1000px; margin: 0 auto; text-align: center; }
+  h1 { color: #ffa62b; font-size: 40px; letter-spacing: 3px; text-transform: uppercase; border-bottom: 1px solid #6e3b17; padding-bottom: 20px; margin-bottom: 35px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+  .card { background: #1a0f08; border: 2px solid #6e3b17; border-radius: 12px; overflow: hidden; cursor: pointer; transition: 0.2s; }
+  .card:hover { border-color: #ff6a00; transform: translateY(-5px); }
+  .card img { width: 100%; height: 210px; object-fit: cover; border-bottom: 2px solid #6e3b17; display: block; }
+  .card h2 { color: #ffa62b; font-size: 20px; padding: 18px 10px; margin: 0; text-transform: uppercase; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 999; padding: 30px 15px; overflow-y: auto; }
+  .box { max-width: 700px; margin: 0 auto; background: #1a0f08; border: 2px solid #ff6a00; border-radius: 14px; padding: 25px 20px; position: relative; }
+  .close { position: absolute; top: 12px; right: 15px; background: none; border: 1px solid #6e3b17; color: #ffa62b; font-size: 18px; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; }
+  .box h3 { color: #ffa62b; font-size: 24px; margin: 0 0 20px; text-transform: uppercase; border-bottom: 1px solid #6e3b17; padding-bottom: 12px; }
+  .c-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; }
+  .c-card { background: #0a0604; border: 1px solid #6e3b17; border-radius: 10px; overflow: hidden; }
+  .c-card img { width: 100%; height: 190px; object-fit: cover; display: block; }
+  .c-card p { font-size: 18px; font-weight: bold; margin: 12px 8px; }
+  .btn { width: 88%; margin-bottom: 14px; padding: 9px; border: none; border-radius: 6px; background: #ff6a00; color: #fff; font-weight: bold; text-transform: uppercase; cursor: pointer; }
+</style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <div class="crest">⚔️ 2026 ⚔️</div>
-        <h1>АХУЕНСКИ ПРЕМИЯ</h1>
-    </div>
-
-    <div class="nominations-grid">
-        <div class="nom-card" onclick="openNomination('king')">
-            <img src="nom1.jpg" alt="Ахуенски KING">
-            <div class="nom-card-body">
-                <div class="nom-title">👑 Ахуенски KING</div>
-            </div>
-        </div>
-
-        <div class="nom-card" onclick="openNomination('queen')">
-            <img src="nom2.jpg" alt="Ахуенски QUEEN">
-            <div class="nom-card-body">
-                <div class="nom-title">👸 Ахуенски QUEEN</div>
-            </div>
-        </div>
-
-        <div class="nom-card" onclick="openNomination('zavoz')">
-            <img src="nom3.jpg" alt="Завоз года">
-            <div class="nom-card-body">
-                <div class="nom-title">🔥 Завоз года</div>
-            </div>
-        </div>
-
-        <div class="nom-card" onclick="openNomination('meme')">
-            <img src="nom4.jpg" alt="Человек-мем года">
-            <div class="nom-card-body">
-                <div class="nom-title">🤡 Человек-мем года</div>
-            </div>
-        </div>
-
-        <div class="nom-card" onclick="openNomination('couple')">
-            <img src="nom5.jpg" alt="Пара года">
-            <div class="nom-card-body">
-                <div class="nom-title">❤️‍🔥 Пара года</div>
-            </div>
-        </div>
-    </div>
+<div class="wrap">
+  <h1>⚔️ АХУЕНСКИ ПРЕМИЯ ⚔️</h1>
+  <div class="grid">
+    <div class="card" onclick="openNom('king')"><img src="nom1.jpg" alt=""><h2>👑 Ахуенски KING</h2></div>
+    <div class="card" onclick="openNom('queen')"><img src="nom2.jpg" alt=""><h2>👸 Ахуенски QUEEN</h2></div>
+    <div class="card" onclick="openNom('zavoz')"><img src="nom3.jpg" alt=""><h2>🔥 Завоз года</h2></div>
+    <div class="card" onclick="openNom('meme')"><img src="nom4.jpg" alt=""><h2>🤡 Человек-мем года</h2></div>
+    <div class="card" onclick="openNom('couple')"><img src="nom5.jpg" alt=""><h2>❤️‍🔥 Пара года</h2></div>
+  </div>
 </div>
 
-<div class="modal-overlay" id="modal" onclick="closeModalOnBg(event)">
-    <div class="modal-box">
-        <button class="close-btn" onclick="closeModal()">✕</button>
-        <div class="modal-header">
-            <div class="modal-title" id="m-title">Название номинации</div>
-        </div>
-        <div class="candidates-grid" id="m-candidates"></div>
-    </div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeNom()">
+  <div class="box">
+    <button class="close" onclick="closeNom()">✕</button>
+    <h3 id="m-title"></h3>
+    <div class="c-grid" id="m-list"></div>
+  </div>
 </div>
 
 <script>
-    const nominationsData = {
-        king: {
-            title: "👑 Ахуенски KING",
-            candidates: [
-                { name: "Хорват", photo: "horvi.jpg" },
-                { name: "Максим", photo: "k2.jpg" },
-                { name: "Азиз", photo: "k3.jpg" }
-            ]
-        },
-        queen: {
-            title: "👸 Ахуенски QUEEN",
-            candidates: [
-                { name: "Претендентка 1", photo: "q1.jpg" },
-                { name: "Претендентка 2", photo: "q2.jpg" }
-            ]
-        },
-        zavoz: {
-            title: "🔥 Завоз года",
-            candidates: [
-                { name: "Завоз #1", photo: "z1.jpg" },
-                { name: "Завоз #2", photo: "z2.jpg" }
-            ]
-        },
-        meme: {
-            title: "🤡 Человек-мем года",
-            candidates: [
-                { name: "Мем-герой 1", photo: "m1.jpg" },
-                { name: "Мем-герой 2", photo: "m2.jpg" }
-            ]
-        },
-        couple: {
-            title: "❤️‍🔥 Пара года",
-            candidates: [
-                { name: "Пара #1", photo: "p1.jpg" },
-                { name: "Пара #2", photo: "p2.jpg" }
-            ]
-        }
-    };
+const data = {
+  king: {
+    title: "👑 Ахуенски KING",
+    list: [
+      { name: "Хорват", photo: "k1.jpg" },
+      { name: "Претендент 2", photo: "k2.jpg" }
+    ]
+  },
+  queen: {
+    title: "👸 Ахуенски QUEEN",
+    list: [
+      { name: "Претендентка 1", photo: "q1.jpg" },
+      { name: "Претендентка 2", photo: "q2.jpg" }
+    ]
+  },
+  zavoz: {
+    title: "🔥 Завоз года",
+    list: [
+      { name: "Завоз 1", photo: "z1.jpg" },
+      { name: "Завоз 2", photo: "z2.jpg" }
+    ]
+  },
+  meme: {
+    title: "🤡 Человек-мем года",
+    list: [
+      { name: "Мем 1", photo: "m1.jpg" },
+      { name: "Мем 2", photo: "m2.jpg" }
+    ]
+  },
+  couple: {
+    title: "❤️‍🔥 Пара года",
+    list: [
+      { name: "Пара 1", photo: "p1.jpg" },
+      { name: "Пара 2", photo: "p2.jpg" }
+    ]
+  }
+};
 
-    function openNomination(key) {
-        const data = nominationsData[key];
-        document.getElementById("m-title").innerText = data.title;
+function openNom(k) {
+  document.getElementById('m-title').innerText = data[k].title;
+  document.getElementById('m-list').innerHTML = data[k].list.map(p => `
+    <div class="c-card">
+      <img src="${p.photo}" alt="">
+      <p>${p.name}</p>
+      <button class="btn" onclick="alert('Голосование за ${p.name} скоро откроется!')">Проголосовать</button>
+    </div>
+  `).join('');
+  document.getElementById('modal').style.display = 'block';
+}
 
-        const grid = document.getElementById("m-candidates");
-        grid.innerHTML = "";
-
-        data.candidates.forEach(person => {
-            grid.innerHTML += `
-                <div class="cand-card">
-                    <img src="${person.photo}" alt="${person.name}">
-                    <div class="cand-info">
+function closeNom() {
+  document.getElementById('modal').style.display = 'none';
+}
+</script>
+</body>
+</html>
