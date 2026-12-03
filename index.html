@@ -1589,12 +1589,12 @@ function closeNom() {
         { name: "грибник - феруз", photo: "n4.jpg" },
         { name: "макс - влад", photo: "n5.jpg" },
         { name: "хорват - шипер", photo: "n6.jpg" },
-        { name: "ликей - виктор лоджик", photo: "n7.jpg" }
-      ]
-  ];
- {
-  // Удаляем старые дубликаты
-  document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el => el.remove());
+             { name: "ликей - виктор лоджик", photo: "n7.jpg" }
+    ]
+  }
+];
+// Удаляем старые дубликаты
+document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el => el.remove());
 
   // Создаём секцию дополнительных номинаций
   const section = document.createElement('div');
