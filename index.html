@@ -2277,5 +2277,202 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА АВТОРИЗАЦИИ И ГОЛОСОВАНИЯ === -->
+<!-- === СРЕДНЕВЕКОВЫЕ ЗАМКИ НА ФОНЕ И КАЧАЮЩИЕСЯ НА ВЕТРУ ЛИАНЫ === -->
+<style>
+  #castles-vines-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* Поверх гор и рассвета, но строго под карточками */
+    pointer-events: none;
+  }
+</style>
+
+<script>
+(function() {
+  const oldCv = document.getElementById("castles-vines-canvas");
+  if (oldCv) oldCv.remove();
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "castles-vines-canvas";
+  // Вставляем сразу после основного фонового холста
+  const bgCanvas = document.getElementById("dawn-mountains-canvas") || document.getElementById("bg-canvas");
+  if (bgCanvas && bgCanvas.nextSibling) {
+    bgCanvas.parentNode.insertBefore(canvas, bgCanvas.nextSibling);
+  } else {
+    document.body.prepend(canvas);
+  }
+
+  const ctx = canvas.getContext("2d");
+  let w, h, time = 0;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Функция отрисовки силуэта средневекового замка с башнями и бойницами
+  function drawCastle(cx, baseY, scale, color, windowGlow) {
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+
+    // Скалистое основание под замком
+    ctx.beginPath();
+    ctx.moveTo(-110, 40);
+    ctx.lineTo(-85, -10);
+    ctx.lineTo(85, -10);
+    ctx.lineTo(115, 40);
+    ctx.closePath();
+    ctx.fill();
+
+    // Главная крепостная стена
+    ctx.fillRect(-70, -55, 140, 45);
+
+    // Зубцы на стене
+    for (let x = -68; x <= 60; x += 16) {
+      ctx.fillRect(x, -64, 9, 9);
+    }
+
+    // Левая башня со шпилем
+    ctx.fillRect(-85, -95, 32, 85);
+    ctx.beginPath();
+    ctx.moveTo(-90, -95);
+    ctx.lineTo(-69, -135);
+    ctx.lineTo(-48, -95);
+    ctx.closePath();
+    ctx.fill();
+
+    // Правая башня со шпилем
+    ctx.fillRect(53, -90, 30, 80);
+    ctx.beginPath();
+    ctx.moveTo(48, -90);
+    ctx.lineTo(68, -128);
+    ctx.lineTo(88, -90);
+    ctx.closePath();
+    ctx.fill();
+
+    // Центральная высокая цитадель (Донжон)
+    ctx.fillRect(-26, -125, 52, 115);
+    ctx.beginPath();
+    ctx.moveTo(-32, -125);
+    ctx.lineTo(0, -175);
+    ctx.lineTo(32, -125);
+    ctx.closePath();
+    ctx.fill();
+
+    // Тёплые светящиеся окошки-бойницы в башнях
+    if (windowGlow) {
+      ctx.fillStyle = "rgba(255, 152, 0, 0.35)";
+      ctx.shadowColor = "#ff6a00";
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-4, -105, 8, 14);
+      ctx.fillRect(-4, -80, 8, 14);
+      ctx.fillRect(-72, -78, 6, 11);
+      ctx.fillRect(65, -72, 6, 11);
+    }
+
+    ctx.restore();
+  }
+
+  // Настройки свисающих лиан с ответвлениями по краям экрана
+  const vines = [
+    { xRatio: 0.03, len: 260, segs: 14, phase: 0.0, amp: 14 },
+    { xRatio: 0.08, len: 180, segs: 10, phase: 1.4, amp: 10 },
+    { xRatio: 0.14, len: 120, segs: 8,  phase: 2.5, amp: 7  },
+    { xRatio: 0.86, len: 130, segs: 8,  phase: 0.8, amp: 8  },
+    { xRatio: 0.92, len: 210, segs: 12, phase: 2.1, amp: 12 },
+    { xRatio: 0.97, len: 280, segs: 15, phase: 3.3, amp: 15 }
+  ];
+
+  // Отрисовка одной лианы, гнущейся от порывов ветра, с боковыми веточками и листьями
+  function drawVine(v, wind) {
+    const startX = w * v.xRatio;
+    const segLen = v.len / v.segs;
+    let prevX = startX;
+    let prevY = -5;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(28, 14, 7, 0.85)";
+    ctx.fillStyle = "rgba(38, 19, 9, 0.8)";
+
+    for (let i = 1; i <= v.segs; i++) {
+      const progress = i / v.segs;
+      // Чем ниже кончик лианы, тем сильнее он отклоняется от ветра
+      const sway = Math.sin(time * 1.4 + v.phase + progress * 2.2) * (v.amp * progress * progress)
+                 + wind * (progress * progress * 18);
+      const curX = startX + sway;
+      const curY = prevY + segLen;
+
+      // Основной стебель
+      ctx.lineWidth = Math.max(1.2, 4.2 * (1 - progress * 0.65));
+      ctx.beginPath();
+      ctx.moveTo(prevX, prevY);
+      ctx.lineTo(curX, curY);
+      ctx.stroke();
+
+      // Боковые веточки-ответвления на каждом 3-м узле
+      if (i % 3 === 0 && i < v.segs - 1) {
+        const dir = (i % 6 === 0) ? 1 : -1;
+        const branchSway = Math.sin(time * 2.1 + i) * 5;
+        const bx = curX + dir * (22 + progress * 12) + branchSway;
+        const by = curY + 18;
+
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(curX, curY);
+        ctx.quadraticCurveTo(curX + dir * 12, curY + 4, bx, by);
+        ctx.stroke();
+
+        // Листик на кончике ветки
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 5, 2.5, dir * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Мелкие листья вдоль самой лианы
+      if (i % 2 === 0) {
+        const leafDir = (i % 4 === 0) ? 1 : -1;
+        ctx.beginPath();
+        ctx.ellipse(curX + leafDir * 5, curY, 6, 2.8, leafDir * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      prevX = curX;
+      prevY = curY;
+    }
+
+    ctx.restore();
+  }
+
+  function renderAtmosphere() {
+    ctx.clearRect(0, 0, w, h);
+    time += 0.016;
+
+    // Плавные порывы ветра
+    const wind = Math.sin(time * 0.6) * 0.7 + Math.sin(time * 1.5) * 0.3;
+
+    // 1. Дальний замок слева на гребне горы
+    const leftScale = w < 650 ? 0.55 : 0.85;
+    drawCastle(w * 0.16, h * 0.74, leftScale, "rgba(22, 10, 5, 0.88)", true);
+
+    // 2. Правый замок чуть ближе
+    const rightScale = w < 650 ? 0.6 : 0.95;
+    drawCastle(w * 0.84, h * 0.77, rightScale, "rgba(18, 8, 4, 0.92)", true);
+
+    // 3. Свисающие сверху лианы с ветвями, колышущиеся от ветра
+    vines.forEach(v => drawVine(v, wind));
+
+    requestAnimationFrame(renderAtmosphere);
+  }
+
+  renderAtmosphere();
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА ЗАМКОВ И ЛИАН === -->
 
 </html>
