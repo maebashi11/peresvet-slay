@@ -2474,5 +2474,166 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА ЗАМКОВ И ЛИАН === -->
+<!-- === НЕПРЕРЫВНЫЙ ЦИКЛ СОЛНЦА (РАССВЕТ -> ДЕНЬ -> ЗАКАТ -> НОЧЬ) === -->
+<script>
+(function() {
+  // 1. Убираем кнопку «Фаза рассвета», так как теперь солнце движется само
+  document.querySelectorAll('.fx-btn').forEach(btn => {
+    if (btn.innerText.includes('рассвета')) btn.remove();
+  });
+
+  // 2. Создаём или перехватываем главный фоновый холст
+  let canvas = document.getElementById('dawn-mountains-canvas') || document.getElementById('bg-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'dawn-mountains-canvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;';
+    document.body.prepend(canvas);
+  } else {
+    // Заменяем узел на чистый, чтобы остановить старый цикл отрисовки без кнопки
+    const fresh = canvas.cloneNode(false);
+    canvas.parentNode.replaceChild(fresh, canvas);
+    canvas = fresh;
+  }
+
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  let cycleAngle = -Math.PI * 0.15; // Начинаем прямо с красивого рассвета
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Генерируем звёзды для ночной фазы и летающие искры
+  const stars = Array.from({ length: 55 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.65,
+    r: 0.6 + Math.random() * 1.4,
+    twinkle: Math.random() * Math.PI * 2
+  }));
+
+  const crystals = Array.from({ length: 14 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    size: 10 + Math.random() * 14,
+    vy: 0.18 + Math.random() * 0.3,
+    vx: (Math.random() - 0.5) * 0.2,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.008,
+    alpha: 0.14 + Math.random() * 0.22
+  }));
+
+  function drawMountain(baseY, amp, freq, phase, color) {
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 16) {
+      const y = baseY - Math.abs(Math.sin(x * freq + phase) * amp) - Math.cos(x * freq * 2.1 + phase) * (amp * 0.35);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function loop() {
+    // Скорость полного оборота солнца (~45 секунд на полный круг день/ночь)
+    cycleAngle += 0.0022;
+
+    // sunHeight от -1 (глубокая ночь под горами) до +1 (солнце высоко над горами)
+    const sunHeight = Math.sin(cycleAngle);
+    // dayFactor от 0 (ночь) до 1 (пик рассвета/дня)
+    const dayFactor = Math.max(0, Math.min(1, (sunHeight + 0.35) / 1.35));
+    const nightFactor = 1 - dayFactor;
+
+    // 1. Плавный градиент неба в зависимости от высоты солнца
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    if (dayFactor > 0.1) {
+      skyGrad.addColorStop(0, `rgb(${Math.round(6 + dayFactor * 26)}, ${Math.round(3 + dayFactor * 11)}, ${Math.round(2 + dayFactor * 5)})`);
+      skyGrad.addColorStop(0.6, `rgb(${Math.round(14 + dayFactor * 72)}, ${Math.round(6 + dayFactor * 26)}, ${Math.round(3 + dayFactor * 8)})`);
+      skyGrad.addColorStop(1, '#080402');
+    } else {
+      skyGrad.addColorStop(0, '#040202');
+      skyGrad.addColorStop(0.65, '#100704');
+      skyGrad.addColorStop(1, '#060302');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Мерцающие звёзды (проявляются, когда солнце уходит за горы)
+    if (nightFactor > 0.15) {
+      stars.forEach(s => {
+        s.twinkle += 0.03;
+        const alpha = nightFactor * (0.25 + 0.35 * Math.sin(s.twinkle));
+        ctx.fillStyle = `rgba(255, 224, 178, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // 3. Орбита Солнца (идёт по дуге слева направо и уходит за горный хребет)
+    const orbitRx = w * 0.42;
+    const orbitRy = h * 0.46;
+    const sunX = w * 0.5 - Math.cos(cycleAngle) * orbitRx;
+    const sunY = h * 0.84 - Math.sin(cycleAngle) * orbitRy;
+    const sunR = Math.min(w, h) * 0.11;
+
+    // Мягкое янтарное свечение вокруг солнца (видно даже когда оно только выглядывает из-за гор)
+    if (sunHeight > -0.45) {
+      const glowAlpha = Math.max(0, (sunHeight + 0.45) / 1.45);
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, sunR * 0.1, sunX, sunY, sunR * 3.8);
+      sunGlow.addColorStop(0, `rgba(255, 193, 7, ${0.42 * glowAlpha})`);
+      sunGlow.addColorStop(0.45, `rgba(230, 81, 0, ${0.18 * glowAlpha})`);
+      sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Сам диск солнца
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 213, 128, ${0.35 * glowAlpha})`;
+      ctx.fill();
+    }
+
+    // 4. Три слоя гор поверх солнца (чтобы солнце реально заходило ЗА горы)
+    drawMountain(h * 0.78, h * 0.14, 0.0022, 1.2, '#1f0d06');
+    drawMountain(h * 0.85, h * 0.11, 0.0035, 3.8, '#140804');
+    drawMountain(h * 0.93, h * 0.08, 0.005, 0.5, '#090402');
+
+    // 5. Парящие янтарные кристаллы
+    crystals.forEach(c => {
+      c.y -= c.vy;
+      c.x += c.vx;
+      c.angle += c.spin;
+      if (c.y < -40) { c.y = h + 40; c.x = Math.random() * w; }
+
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+      ctx.globalAlpha = c.alpha;
+      const s = c.size;
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.lineTo(s * 0.5, -s * 0.2);
+      ctx.lineTo(s * 0.3, s * 0.85);
+      ctx.lineTo(-s * 0.3, s * 0.85);
+      ctx.lineTo(-s * 0.5, -s * 0.2);
+      ctx.closePath();
+      ctx.fillStyle = '#ff8f00';
+      ctx.fill();
+      ctx.restore();
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+</script>
+<!-- === КОНЕЦ ЦИКЛА СОЛНЦА === -->
 
 </html>
