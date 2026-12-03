@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLAY KING 2026 — Номинанты</title>
+    <style>
+        :root {
+            --bg-color: #090514;
+            --card-bg: #140c2b;
+            --neon-pink: #ff007f;
+            --neon-purple: #9d00ff;
+            --text-main: #ffffff;
+            --text-muted: #b3a8cc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #2a0e5c 0%, var(--bg-color) 70%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 30px 15px 60px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px solid var(--neon-pink);
+            border-radius: 20px;
+            color: var(--neon-pink);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.4);
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(157, 0, 255, 0.8);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto 25px;
+        }
+
+        .nomination-banner {
+            width: 100%;
+            max-width: 750px;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 2px solid var(--neon-purple);
+            box-shadow: 0 0 30px rgba(157, 0, 255, 0.4);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(157, 0, 255, 0.3);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--neon-pink);
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.25);
+        }
+
+        .card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(157, 0, 255, 0.3);
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .nominee-name {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .nominee-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .tag-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--neon-purple);
+            border-radius: 10px;
+            background: rgba(157, 0, 255, 0.15);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        /* Заглушка на месте будущего голосования */
+        .coming-soon {
+            margin-top: 50px;
+            background: var(--card-bg);
+            border: 2px dashed var(--neon-pink);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .coming-soon h2 {
+            font-size: 24px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: var(--neon-pink);
+        }
+
+        .coming-soon p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="badge">Ежегодная премия • 2026</div>
+        <!-- ЗАМЕНИТЕ НАЗВАНИЕ ГОРОДА НИЖЕ -->
+        <h1>SLAY KING: ТВОЙ ГОРОД</h1>
+        <p class="subtitle">Знакомься с главными легендами уходящего года. Итоги подведём 31 декабря.</p>
+        
+        <!-- ФОТО САМОЙ НОМИНАЦИИ -->
+        <img src="banner.jpg" alt="Обложка номинации SLAY KING" class="nomination-banner">
+    </div>
+
+    <div class="grid">
+        <!-- НОМИНАНТ 1 -->
+        <div class="card">
+            <img src="1.jpg" alt="Номинант 1">
+            <div class="card-body">
+                <div class="nominee-name">Имя Фамилия 1</div>
+                <div class="nominee-desc">Главный суетолог района и человек, без которого не обходится ни один движ в этом году.</div>
+                <div class="tag-btn">Претендент #1</div>
+            </div>
+        </div>
+
+        <!-- НОМИНАНТ 2 -->
+        <div class="card">
+            <img src="2.jpg" alt="Номинант 2">
+            <div class="card-body">
+                <div class="nominee-name">Имя Фамилия 2</div>
+                <div class="nominee-desc">Самый стильный прикид года и автор лучших цитат в общем чате.</div>
+                <div class="tag-btn">Претендент #2</div>
+            </div>
+        </div>
+
+        <!-- НОМИНАНТ 3 -->
+        <div class="card">
+            <img src="3.jpg" alt="Номинант 3">
+            <div class="card-body">
+                <div class="nominee-name">Имя Фамилия 3</div>
+                <div class="nominee-desc">Неуловимый легенда: всегда опаздывает, но появляется максимально эффектно.</div>
+                <div class="tag-btn">Претендент #3</div>
+            </div>
+        </div>
+
+        <!-- НОМИНАНТ 4 -->
+        <div class="card">
+            <img src="4.jpg" alt="Номинант 4">
+            <div class="card-body">
+                <div class="nominee-name">Имя Фамилия 4</div>
+                <div class="nominee-desc">Харизма 100 уровня и главный претендент на корону этого декабря.</div>
+                <div class="tag-btn">Претендент #4</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЗАГЛУШКА ВМЕСТО ФОРМЫ ГОЛОСОВАНИЯ -->
+    <div class="coming-soon">
+        <h2>🔥 Анонимное голосование скоро откроется</h2>
+        <p>Изучай кандидатов — совсем скоро здесь появится форма, где можно будет отдать свой голос за главного Кинга.</p>
+    </div>
+</div>
+
+</body>
+</html>
