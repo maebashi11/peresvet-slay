@@ -3,46 +3,301 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ПРЕМИЯ АХУЕНСКИ 2026</title>
+<title>АХУЕНСКИ ПРЕМИЯ 2026</title>
 <style>
-  body { background: #0a0604; color: #f5ebe0; font-family: Georgia, serif; margin: 0; padding: 30px 15px; }
+  :root {
+    --bg-dark: #070403;
+    --card-bg: #160c07;
+    --border-amber: #7a3e15;
+    --glow-orange: #ff6a00;
+    --gold-bright: #ffb74d;
+    --text-main: #f5ebe0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image:
+      radial-gradient(circle at 50% 0%, #3b1908 0%, var(--bg-dark) 70%),
+      radial-gradient(2px 2px at 15% 25%, #ff8c00 50%, transparent 100%),
+      radial-gradient(2px 2px at 85% 35%, #ffa726 50%, transparent 100%),
+      radial-gradient(3px 3px at 25% 75%, #ff6a00 50%, transparent 100%),
+      radial-gradient(2px 2px at 75% 80%, #ffb74d 50%, transparent 100%),
+      radial-gradient(2px 2px at 50% 45%, #ff6a00 50%, transparent 100%);
+    color: var(--text-main);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    padding: 30px 15px 60px;
+  }
+
   .wrap { max-width: 1100px; margin: 0 auto; text-align: center; }
-  h1 { color: #ffa62b; font-size: 40px; letter-spacing: 3px; text-transform: uppercase; border-bottom: 1px solid #6e3b17; padding-bottom: 20px; margin-bottom: 35px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
-  .card { background: #1a0f08; border: 2px solid #6e3b17; border-radius: 12px; overflow: hidden; cursor: pointer; transition: 0.2s; }
-  .card:hover { border-color: #ff6a00; transform: translateY(-5px); }
-  .card img { width: 100%; height: 220px; object-fit: cover; border-bottom: 2px solid #6e3b17; display: block; }
-  .card h2 { color: #ffa62b; font-size: 20px; padding: 18px 10px; margin: 0; text-transform: uppercase; }
-  
-  /* Увеличенное всплывающее окно */
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; padding: 25px 15px; overflow-y: auto; }
-  .box { max-width: 950px; margin: 0 auto; background: #1a0f08; border: 2px solid #ff6a00; border-radius: 14px; padding: 25px 20px; position: relative; }
-  .close { position: absolute; top: 12px; right: 15px; background: none; border: 1px solid #6e3b17; color: #ffa62b; font-size: 18px; width: 34px; height: 34px; border-radius: 6px; cursor: pointer; }
-  .box h3 { color: #ffa62b; font-size: 24px; margin: 0 0 22px; text-transform: uppercase; border-bottom: 1px solid #6e3b17; padding-bottom: 12px; }
-  
-  /* Сетка и карточки претендентов с полным отображением вертикальных фото */
-  .c-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
-  .c-card { background: #0a0604; border: 1px solid #6e3b17; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
-  .c-card img { width: 100%; height: 380px; object-fit: contain; background: #050302; border-bottom: 1px solid #6e3b17; display: block; }
-  .c-card p { font-size: 19px; font-weight: bold; margin: 14px 8px; }
-  .btn { width: 88%; margin: 0 auto 16px; padding: 10px; border: none; border-radius: 6px; background: #ff6a00; color: #fff; font-weight: bold; text-transform: uppercase; cursor: pointer; }
+
+  /* Шапка с вашим баннером */
+  .header {
+    margin-bottom: 45px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--border-amber);
+    position: relative;
+  }
+
+  .main-logo {
+    max-width: 540px;
+    width: 100%;
+    border-radius: 16px;
+    border: 2px solid var(--border-amber);
+    box-shadow: 0 0 35px rgba(255, 106, 0, 0.35);
+    margin-bottom: 15px;
+    display: inline-block;
+  }
+
+  h1 {
+    color: var(--gold-bright);
+    font-size: 38px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 18px rgba(255, 106, 0, 0.7), 0 2px 4px #000;
+  }
+
+  /* Сетка карточек номинаций */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 28px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, #1f1109 0%, #0d0704 100%);
+    border: 2px solid var(--border-amber);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+  }
+
+  .card:hover {
+    border-color: var(--glow-orange);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(255, 106, 0, 0.45);
+  }
+
+  /* Янтарные кристаллы по углам карточек */
+  .crystal {
+    position: absolute;
+    width: 22px;
+    height: 30px;
+    background: linear-gradient(135deg, #ffe082 0%, #ff8f00 45%, #b83b00 100%);
+    clip-path: polygon(50% 0%, 100% 30%, 82% 100%, 18% 100%, 0% 30%);
+    filter: drop-shadow(0 0 8px rgba(255, 111, 0, 0.9));
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .c-tl { top: -12px; left: -10px; transform: rotate(-35deg); }
+  .c-tr { top: -12px; right: -10px; transform: rotate(35deg); }
+  .c-bl { bottom: -12px; left: -10px; transform: rotate(-145deg); }
+  .c-br { bottom: -12px; right: -10px; transform: rotate(145deg); }
+
+  /* Центральный кристалл-звезда сверху карточки */
+  .crystal-star {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 26px;
+    background: radial-gradient(circle, #fff3e0 10%, #ff9800 50%, #bf360c 100%);
+    clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+    filter: drop-shadow(0 0 10px #ff6a00);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .card-img-wrap {
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-bottom: 2px solid var(--border-amber);
+    display: block;
+  }
+
+  .card h2 {
+    color: var(--gold-bright);
+    font-size: 20px;
+    padding: 18px 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px #000;
+  }
+
+  /* Всплывающее окно с кристаллами */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 2, 1, 0.92);
+    z-index: 999;
+    padding: 35px 15px;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+  }
+
+  .box {
+    max-width: 950px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #1c0f08 0%, #0d0704 100%);
+    border: 2px solid var(--glow-orange);
+    border-radius: 16px;
+    padding: 28px 22px;
+    position: relative;
+    box-shadow: 0 0 45px rgba(255, 106, 0, 0.35);
+  }
+
+  .close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: #140a05;
+    border: 1px solid var(--border-amber);
+    color: var(--gold-bright);
+    font-size: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .close:hover { background: var(--glow-orange); color: #000; }
+
+  .box h3 {
+    color: var(--gold-bright);
+    font-size: 26px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-amber);
+    padding-bottom: 14px;
+    text-shadow: 0 0 12px rgba(255, 106, 0, 0.5);
+  }
+
+  /* Карточки претендентов */
+  .c-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+  }
+
+  .c-card {
+    background: #090503;
+    border: 1px solid var(--border-amber);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  }
+
+  .c-card img {
+    width: 100%;
+    height: 380px;
+    object-fit: contain;
+    background: #050302;
+    border-bottom: 1px solid var(--border-amber);
+    display: block;
+  }
+
+  .c-card p {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 14px 8px;
+    color: var(--text-main);
+  }
+
+  .btn {
+    width: 88%;
+    margin: 0 auto 16px;
+    padding: 11px;
+    border: 1px solid #ff9800;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ff7b1c 0%, #b83b00 100%);
+    color: #fff;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 15px rgba(255, 106, 0, 0.6);
+  }
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <h1>⚔️ АХУЕНСКИ ПРЕМИЯ ⚔️</h1>
+  <div class="header">
+    <div class="crystal c-tl"></div>
+    <div class="crystal c-tr"></div>
+    <!-- Загрузите вашу картинку с логотипом на GitHub под именем logo.jpg -->
+    <img src="logo.jpg" alt="ПРЕМИЯ АХУЕНСКИ 2026" class="main-logo" onerror="this.style.display='none'">
+    <h1>⚔️ АХУЕНСКИ ПРЕМИЯ 2026 ⚔️</h1>
+  </div>
+
   <div class="grid">
-    <div class="card" onclick="openNom('king')"><img src="nom1.jpg" alt=""><h2>👑 Ахуенски KING</h2></div>
-    <div class="card" onclick="openNom('queen')"><img src="nom2.jpg" alt=""><h2>👸 Ахуенски QUEEN</h2></div>
-    <div class="card" onclick="openNom('zavoz')"><img src="nom3.jpg" alt=""><h2>🔥 Завоз года</h2></div>
-    <div class="card" onclick="openNom('meme')"><img src="nom4.jpg" alt=""><h2>🤡 Человек-мем года</h2></div>
-    <div class="card" onclick="openNom('couple')"><img src="nom5.jpg" alt=""><h2>❤️‍🔥 Пара года</h2></div>
+    <div class="card" onclick="openNom('king')">
+      <div class="crystal-star"></div>
+      <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+      <div class="crystal c-bl"></div><div class="crystal c-br"></div>
+      <div class="card-img-wrap"><img src="nom1.jpg" alt=""></div>
+      <h2>👑 Ахуенски KING</h2>
+    </div>
+
+    <div class="card" onclick="openNom('queen')">
+      <div class="crystal-star"></div>
+      <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+      <div class="crystal c-bl"></div><div class="crystal c-br"></div>
+      <div class="card-img-wrap"><img src="nom2.jpg" alt=""></div>
+      <h2>👸 Ахуенски QUEEN</h2>
+    </div>
+
+    <div class="card" onclick="openNom('zavoz')">
+      <div class="crystal-star"></div>
+      <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+      <div class="crystal c-bl"></div><div class="crystal c-br"></div>
+      <div class="card-img-wrap"><img src="nom3.jpg" alt=""></div>
+      <h2>🔥 Завоз года</h2>
+    </div>
+
+    <div class="card" onclick="openNom('meme')">
+      <div class="crystal-star"></div>
+      <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+      <div class="crystal c-bl"></div><div class="crystal c-br"></div>
+      <div class="card-img-wrap"><img src="nom4.jpg" alt=""></div>
+      <h2>🤡 Человек-мем года</h2>
+    </div>
+
+    <div class="card" onclick="openNom('couple')">
+      <div class="crystal-star"></div>
+      <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+      <div class="crystal c-bl"></div><div class="crystal c-br"></div>
+      <div class="card-img-wrap"><img src="nom5.jpg" alt=""></div>
+      <h2>❤️‍🔥 Пара года</h2>
+    </div>
   </div>
 </div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeNom()">
   <div class="box">
+    <div class="crystal c-tl"></div><div class="crystal c-tr"></div>
+    <div class="crystal c-bl"></div><div class="crystal c-br"></div>
     <button class="close" onclick="closeNom()">✕</button>
     <h3 id="m-title"></h3>
     <div class="c-grid" id="m-list"></div>
