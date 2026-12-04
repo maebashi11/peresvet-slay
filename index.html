@@ -2101,22 +2101,21 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
   }
 
   // 2. Синхронизация списка проголосованных номинаций с Google Таблицей
-  function syncVotesWithServer() {
+    function syncVotesWithServer() {
     if (!currentUserId) return;
-    fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "check", userId: currentUserId })
-    })
-    .then(res => res.json())
-    .then(data => {
-      if (data && Array.isArray(data.voted)) {
-        votedNominations = data.voted;
-        localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
-        updateModalButtons();
-      }
-    })
-    .catch(() => {});
+    const url = `${GOOGLE_SCRIPT_URL}?action=check&userId=${encodeURIComponent(currentUserId)}`;
+    fetch(url)
+      .then(res => res.json())
+      .then(data => {
+        if (data && Array.isArray(data.voted)) {
+          votedNominations = data.voted;
+          localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
+          updateModalButtons();
+        }
+      })
+      .catch(() => {});
   }
+
 
   // 3. Отрисовка кнопки входа в шапке сайта
   function renderAuthBar() {
@@ -2203,37 +2202,31 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     allBtns.forEach(b => b.disabled = true);
     btn.innerText = "Отправка...";
 
-    fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "vote",
-        userId: currentUserId,
-        nomination: nominationName,
-        candidate: candidateName
-      })
-    })
-    .then(res => res.json())
-    .then(resData => {
-      if (resData.status === "success" || resData.status === "already_voted") {
-        if (!votedNominations.includes(nominationName)) {
-          votedNominations.push(nominationName);
+        const voteUrl = `${GOOGLE_SCRIPT_URL}?action=vote&userId=${encodeURIComponent(currentUserId)}&nomination=${encodeURIComponent(nominationName)}&candidate=${encodeURIComponent(candidateName)}`;
+
+    fetch(voteUrl)
+      .then(res => res.json())
+      .then(resData => {
+        if (resData.status === "success" || resData.status === "already_voted") {
+          if (!votedNominations.includes(nominationName)) {
+            votedNominations.push(nominationName);
+          }
+          votedChoices[nominationName] = candidateName;
+          localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
+          localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
+          updateModalButtons();
+        } else {
+          alert("Ошибка при сохранении голоса. Попробуйте ещё раз.");
+          allBtns.forEach(b => b.disabled = false);
+          btn.innerText = "Проголосовать";
         }
-        votedChoices[nominationName] = candidateName;
-        localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
-        localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
-        updateModalButtons();
-      } else {
-        alert("Ошибка при сохранении голоса. Попробуйте ещё раз.");
+      })
+      .catch(() => {
+        alert("Ошибка сети при отправке голоса. Проверьте, что в Google Apps Script выбрана «Новая версия» развёртывания.");
         allBtns.forEach(b => b.disabled = false);
         btn.innerText = "Проголосовать";
-      }
-    })
-    .catch(() => {
-      alert("Ошибка сети при отправке голоса. Проверьте интернет.");
-      allBtns.forEach(b => b.disabled = false);
-      btn.innerText = "Проголосовать";
-    });
-  }, true);
+      });
+
 
   // 5. Автоматическое обновление состояния кнопок при открытии любой номинации
   function updateModalButtons() {
