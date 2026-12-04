@@ -2760,6 +2760,91 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА САНТЫ === -->
+<!-- === УСИЛЕННЫЙ ОТПРАВЩИК ГОЛОСОВ ДЛЯ ВСЕХ ТЕЛЕФОНОВ (ВСТАВИТЬ В КОНЕЦ) === -->
+<script>
+(function() {
+  const GOOGLE_SCRIPT_URL = "https://google.com";
+
+  // Перехватываем клик на фазе захвата (самый высокий приоритет)
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest(".btn, .vote-btn");
+    if (!btn || btn.disabled) return;
+
+    const uid = localStorage.getItem("slay_ya_uid");
+    if (!uid) return; // Если не вошёл в Яндекс — сработает стандартное окно входа
+
+    // Останавливаем старые обработчики, чтобы не было конфликтов
+    e.stopImmediatePropagation();
+    e.preventDefault();
+
+    const modalTitleEl = document.getElementById("m-title");
+    const cardEl = btn.closest(".c-card, .cand-card");
+    const candidateNameEl = cardEl ? cardEl.querySelector("p, .cand-name") : null;
+
+    const nominationName = modalTitleEl ? modalTitleEl.innerText.trim() : "Номинация";
+    const candidateName = candidateNameEl ? candidateNameEl.innerText.trim() : "Кандидат";
+
+    let votedNoms = JSON.parse(localStorage.getItem("slay_voted_noms") || "[]");
+    let votedChoices = JSON.parse(localStorage.getItem("slay_voted_choices") || "{}");
+
+    if (votedNoms.includes(nominationName)) {
+      alert("Вы уже проголосовали в номинации «" + nominationName + "»!");
+      return;
+    }
+
+    // Блокируем кнопки в окне
+    const allBtns = document.querySelectorAll("#m-list .btn, #m-candidates .vote-btn");
+    allBtns.forEach(b => b.disabled = true);
+    btn.innerText = "Отправка...";
+
+    // Формируем ссылку с меткой времени (чтобы мобильный браузер не кэшировал запрос)
+    const voteUrl = GOOGLE_SCRIPT_URL +
+      "?action=vote" +
+      "&userId=" + encodeURIComponent(uid) +
+      "&nomination=" + encodeURIComponent(nominationName) +
+      "&candidate=" + encodeURIComponent(candidateName) +
+      "&t=" + Date.now();
+
+    // Тройная надёжная отправка для iPhone, Android и ПК:
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(voteUrl);
+      }
+    } catch (err) {}
+
+    fetch(voteUrl, { mode: "no-cors", keepalive: true }).catch(() => {
+      const img = new Image();
+      img.src = voteUrl;
+    });
+
+    // Сохраняем выбор и обновляем вид кнопок
+    setTimeout(() => {
+      if (!votedNoms.includes(nominationName)) {
+        votedNoms.push(nominationName);
+      }
+      votedChoices[nominationName] = candidateName;
+      localStorage.setItem("slay_voted_noms", JSON.stringify(votedNoms));
+      localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
+
+      document.querySelectorAll("#m-list .c-card, #m-candidates .cand-card").forEach(card => {
+        const b = card.querySelector(".btn, .vote-btn");
+        const n = card.querySelector("p, .cand-name");
+        if (!b || !n) return;
+        b.disabled = true;
+        b.classList.remove("voted-done", "voted-chosen");
+        if (n.innerText.trim() === candidateName) {
+          b.innerText = "✓ Ваш голос";
+          b.classList.add("voted-chosen");
+        } else {
+          b.innerText = "Голос учтён";
+          b.classList.add("voted-done");
+        }
+      });
+    }, 650);
+  }, true);
+})();
+</script>
+<!-- === КОНЕЦ УСИЛЕННОГО ОТПРАВЩИКА === -->
 
 
 </html>
