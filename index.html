@@ -1994,7 +1994,7 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 })();
 </script>
 <!-- === КОНЕЦ БЕСКОНЕЧНОЙ ЛЕНТЫ === -->
-<!-- === ПОДКЛЮЧЕНИЕ ЯНДЕКС ID И ГОЛОСОВАНИЯ В GOOGLE ТАБЛИЦУ === -->
+<!-- === ФИНАЛЬНЫЙ БЛОК АВТОРИЗАЦИИ ЯНДЕКС ID И ГОЛОСОВАНИЯ === -->
 <style>
   .ya-auth-bar {
     margin-top: 16px;
@@ -2003,31 +2003,25 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
   }
-
   .ya-login-btn {
     padding: 11px 22px;
     border: 1px solid #ff5252;
     border-radius: 10px;
     background: linear-gradient(180deg, #fc3f1d 0%, #b71c1c 100%);
-    color: #fff;
+    color: #fff !important;
+    text-decoration: none !important;
     font-family: 'Segoe UI', sans-serif;
     font-size: 14px;
     font-weight: 800;
-    letter-spacing: 0.5px;
     cursor: pointer;
     box-shadow: 0 4px 18px rgba(252, 63, 29, 0.45);
-    transition: transform 0.2s, box-shadow 0.2s;
     display: inline-flex;
     align-items: center;
     gap: 8px;
   }
-
-  .ya-login-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 24px rgba(252, 63, 29, 0.75);
-  }
-
   .ya-user-badge {
     padding: 9px 18px;
     border: 1px solid #ff9800;
@@ -2041,7 +2035,6 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     align-items: center;
     gap: 10px;
   }
-
   .ya-logout-btn {
     background: transparent;
     border: 1px solid #8c4616;
@@ -2051,60 +2044,48 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     font-size: 11px;
     cursor: pointer;
   }
-
-  .ya-logout-btn:hover {
-    color: #fff;
-    border-color: #ff6a00;
-  }
-
-  /* Стиль заблокированной кнопки после голосования */
   .btn.voted-done, .vote-btn.voted-done {
     background: #24160e !important;
     border-color: #6e3712 !important;
     color: #9e8a7b !important;
     cursor: not-allowed !important;
     box-shadow: none !important;
-    filter: none !important;
   }
-
   .btn.voted-chosen, .vote-btn.voted-chosen {
     background: linear-gradient(180deg, #2e7d32 0%, #1b5e20 100%) !important;
     border-color: #66bb6a !important;
     color: #fff !important;
-    cursor: default !important;
   }
 </style>
 
 <script>
 (function() {
-  const YANDEX_CLIENT_ID = "37150fc8331343bba40da46cc77da4dc";
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBLju7zQhRnrk0ezJ4Occap2_J_l2ktYi_Kl-HWJzgG-NzPNfyhPO9Aj6du82zuh5q/exec";
-  const REDIRECT_URI = "https://github.io";
+  const GOOGLE_SCRIPT_URL = "https://script." + "https://google.com";
+
+  const authUrl = "https://oauth." + "yandex.ru/authorize" +
+    "?response_type=token" +
+    "&client_id=37150fc8331343bba40da46cc77da4dc" +
+    "&redirect_uri=https://maebashi11." + "github.io/peresvet-slay/";
 
   let currentUserId = localStorage.getItem("slay_ya_uid") || null;
   let votedNominations = JSON.parse(localStorage.getItem("slay_voted_noms") || "[]");
   let votedChoices = JSON.parse(localStorage.getItem("slay_voted_choices") || "{}");
 
-  // 1. Обработка возврата после авторизации в Яндекс ID
+  // 1. Возврат с Яндекса
   if (window.location.hash.includes("access_token=")) {
     const params = new URLSearchParams(window.location.hash.substring(1));
     const token = params.get("access_token");
     history.replaceState(null, "", window.location.pathname + window.location.search);
-
     if (token) {
-      // Берём уникальный идентификатор из полученного токена Яндекса
       currentUserId = "ya_" + token.slice(0, 24);
       localStorage.setItem("slay_ya_uid", currentUserId);
-      renderAuthBar();
-      syncVotesWithServer();
     }
   }
 
-  // 2. Синхронизация списка проголосованных номинаций с Google Таблицей
-    function syncVotesWithServer() {
+  // 2. Проверка голосов в Google Таблице
+  function syncVotesWithServer() {
     if (!currentUserId) return;
-    const url = `${GOOGLE_SCRIPT_URL}?action=check&userId=${encodeURIComponent(currentUserId)}`;
-    fetch(url)
+    fetch(`${GOOGLE_SCRIPT_URL}?action=check&userId=${encodeURIComponent(currentUserId)}`)
       .then(res => res.json())
       .then(data => {
         if (data && Array.isArray(data.voted)) {
@@ -2116,18 +2097,16 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
       .catch(() => {});
   }
 
-
-  // 3. Отрисовка кнопки входа в шапке сайта
+  // 3. Отрисовка кнопки входа в шапке
   function renderAuthBar() {
-    let bar = document.querySelector(".ya-auth-bar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "ya-auth-bar";
-      const header = document.querySelector(".header-frame, .header, h1");
-      if (header) {
-        if (header.tagName === "H1") header.after(bar);
-        else header.appendChild(bar);
-      }
+    document.querySelectorAll(".ya-auth-bar").forEach(el => el.remove());
+    const bar = document.createElement("div");
+    bar.className = "ya-auth-bar";
+
+    const header = document.querySelector(".header-frame, .header, h1");
+    if (header) {
+      if (header.tagName === "H1") header.after(bar);
+      else header.appendChild(bar);
     }
 
     if (currentUserId) {
@@ -2147,39 +2126,27 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
         renderAuthBar();
         updateModalButtons();
       };
-              } else {
-      const authUrl = "https://oauth." + "yandex.ru/authorize" +
-        "?response_type=token" +
-        "&client_id=37150fc8331343bba40da46cc77da4dc" +
-        "&redirect_uri=https://maebashi11." + "github.io/peresvet-slay/";
+    } else {
       bar.innerHTML = `
-        <a href="${authUrl}" class="ya-login-btn" style="text-decoration:none;">
-          <span></span> Войти через Яндекс для голосования
+        <a href="${authUrl}" class="ya-login-btn">
+          <span>Я</span> Войти через Яндекс для голосования
         </a>
       `;
     }
-
   }
 
-  function startYandexAuth() {
-    const authUrl = `https://yandex.ru{YANDEX_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
-    window.location.href = authUrl;
-  }
-
-  // 4. Перехват нажатий на все кнопки «Проголосовать» внутри открытых окон
+  // 4. Отправка голоса при клике на кнопку
   document.addEventListener("click", function(e) {
     const btn = e.target.closest(".btn, .vote-btn");
     if (!btn) return;
 
-    // Останавливаем старые заглушки alert("Скоро откроется")
     e.stopImmediatePropagation();
     e.preventDefault();
-
     if (btn.disabled) return;
 
     if (!currentUserId) {
       if (confirm("Чтобы проголосовать (1 раз в каждой номинации), нужно войти через Яндекс ID. Перейти ко входу?")) {
-        startYandexAuth();
+        window.location.href = authUrl;
       }
       return;
     }
@@ -2197,12 +2164,11 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
       return;
     }
 
-    // Блокируем все кнопки в окне на время отправки
     const allBtns = document.querySelectorAll("#m-list .btn, #m-candidates .vote-btn");
     allBtns.forEach(b => b.disabled = true);
     btn.innerText = "Отправка...";
 
-        const voteUrl = `${GOOGLE_SCRIPT_URL}?action=vote&userId=${encodeURIComponent(currentUserId)}&nomination=${encodeURIComponent(nominationName)}&candidate=${encodeURIComponent(candidateName)}`;
+    const voteUrl = `${GOOGLE_SCRIPT_URL}?action=vote&userId=${encodeURIComponent(currentUserId)}&nomination=${encodeURIComponent(nominationName)}&candidate=${encodeURIComponent(candidateName)}`;
 
     fetch(voteUrl)
       .then(res => res.json())
@@ -2216,19 +2182,18 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
           localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
           updateModalButtons();
         } else {
-          alert("Ошибка при сохранении голоса. Попробуйте ещё раз.");
+          alert("Ошибка при сохранении голоса.");
           allBtns.forEach(b => b.disabled = false);
           btn.innerText = "Проголосовать";
         }
       })
       .catch(() => {
-        alert("Ошибка сети при отправке голоса. Проверьте, что в Google Apps Script выбрана «Новая версия» развёртывания.");
+        alert("Ошибка сети при отправке голоса.");
         allBtns.forEach(b => b.disabled = false);
         btn.innerText = "Проголосовать";
       });
+  }, true);
 
-
-  // 5. Автоматическое обновление состояния кнопок при открытии любой номинации
   function updateModalButtons() {
     const modalTitleEl = document.getElementById("m-title");
     if (!modalTitleEl) return;
@@ -2236,8 +2201,7 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     const isVoted = votedNominations.includes(nominationName);
     const chosenCandidate = votedChoices[nominationName];
 
-    const cards = document.querySelectorAll("#m-list .c-card, #m-candidates .cand-card");
-    cards.forEach(card => {
+    document.querySelectorAll("#m-list .c-card, #m-candidates .cand-card").forEach(card => {
       const btn = card.querySelector(".btn, .vote-btn");
       const nameEl = card.querySelector("p, .cand-name");
       if (!btn || !nameEl) return;
@@ -2261,18 +2225,17 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
     });
   }
 
-  // Следим за открытием модального окна, чтобы сразу блокировать кнопки, если пользователь уже голосовал
   const mList = document.getElementById("m-list") || document.getElementById("m-candidates");
   if (mList) {
-    const observer = new MutationObserver(() => updateModalButtons());
-    observer.observe(mList, { childList: true });
+    new MutationObserver(() => updateModalButtons()).observe(mList, { childList: true });
   }
 
   renderAuthBar();
   if (currentUserId) syncVotesWithServer();
 })();
 </script>
-<!-- === КОНЕЦ БЛОКА АВТОРИЗАЦИИ И ГОЛОСОВАНИЯ === -->
+<!-- === КОНЕЦ БЛОКА АВТОРИЗАЦИИ === -->
+
 <!-- === СРЕДНЕВЕКОВЫЕ ЗАМКИ НА ФОНЕ И КАЧАЮЩИЕСЯ НА ВЕТРУ ЛИАНЫ === -->
 <style>
   #castles-vines-canvas {
