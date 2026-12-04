@@ -2753,6 +2753,60 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 })();
 </script>
 <!-- === КОНЕЦ БЛОКА ПОДПИСИ АВТОРОВ === -->
+<!-- === КОМПАКТНЫЙ НОЧНОЙ САНТА НА САНЯХ С ОЛЕНЯМИ === -->
+<style>
+  #santa-fly-layer {
+    position: fixed;
+    top: 14%;
+    left: -260px;
+    z-index: 1;
+    pointer-events: none;
+    font-size: 32px;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 12px rgba(255, 183, 77, 0.9));
+    opacity: 0;
+  }
+
+  #santa-fly-layer.flying {
+    animation: santaAcrossSky 7.5s linear forwards;
+  }
+
+  @keyframes santaAcrossSky {
+    0%   { transform: translate(0, 25px) rotate(-6deg); opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translate(calc(50vw + 130px), -35px) rotate(0deg); opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translate(calc(100vw + 520px), 20px) rotate(6deg); opacity: 0; }
+  }
+
+  @media (max-width: 600px) {
+    #santa-fly-layer { font-size: 22px; top: 18%; }
+  }
+</style>
+
+<script>
+(function() {
+  if (document.getElementById('santa-fly-layer')) return;
+
+  const santa = document.createElement('div');
+  santa.id = 'santa-fly-layer';
+  santa.innerHTML = '✨🛷🎅🏼🦌🦌🦌';
+  document.body.appendChild(santa);
+
+  function launchSanta() {
+    santa.classList.remove('flying');
+    void santa.offsetWidth; // перезапуск анимации
+    santa.classList.add('flying');
+  }
+
+  // Первый вылет через 9 секунд (как раз когда солнце заходит за горы), далее каждую ночь (раз в 18 сек)
+  setTimeout(() => {
+    launchSanta();
+    setInterval(launchSanta, 18000);
+  }, 9000);
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА САНТЫ === -->
 
 
 </html>
