@@ -2641,6 +2641,66 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
   <span style="margin: 0 10px; color: rgba(255, 165, 0, 0.4);">|</span>
   <span>Разработка, дизайн и техническая реализация сайта: <strong style="color: #ffb74d; font-weight: 500;">Арчи</strong></span>
 </footer>
+<!-- === АККУРАТНАЯ ПОДПИСЬ АВТОРОВ В САМОМ НИЗУ САЙТА === -->
+<style>
+  .credits-footer {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+    margin: 50px auto 15px;
+    padding: 22px 15px 10px;
+    border-top: 1px solid rgba(140, 70, 22, 0.35);
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    color: #9e8a7b;
+    line-height: 1.6;
+  }
+
+  .credits-footer span.role-highlight {
+    color: #ffb74d;
+    font-weight: 700;
+  }
+
+  .credits-divider {
+    margin: 0 10px;
+    color: #ff6a00;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 650px) {
+    .credits-footer {
+      font-size: 12px;
+      padding: 18px 12px 5px;
+    }
+    .credits-divider {
+      display: block;
+      height: 0;
+      margin: 2px 0;
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  const oldFooter = document.querySelector('.credits-footer');
+  if (oldFooter) oldFooter.remove();
+
+  const footer = document.createElement('footer');
+  footer.className = 'credits-footer';
+  footer.innerHTML = `
+    Автор идеи: <span class="role-highlight">Браза</span>
+    <span class="credits-divider">|</span>
+    Техническая реализация, разработка и дизайн сайта: <span class="role-highlight">Арчи</span>
+  `;
+
+  const wrap = document.querySelector('.wrap, .container') || document.body;
+  wrap.appendChild(footer);
+})();
+</script>
+<!-- === КОНЕЦ БЛОКА ПОДПИСИ АВТОРОВ === -->
 
 
 </html>
