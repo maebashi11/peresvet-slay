@@ -2170,22 +2170,24 @@ document.querySelectorAll('[data-nom="track"], .special-nom-section').forEach(el
 
     const voteUrl = `${GOOGLE_SCRIPT_URL}?action=vote&userId=${encodeURIComponent(currentUserId)}&nomination=${encodeURIComponent(nominationName)}&candidate=${encodeURIComponent(candidateName)}`;
 
-        fetch(voteUrl, { mode: "no-cors" })
-      .then(() => {
-        if (!votedNominations.includes(nominationName)) {
-          votedNominations.push(nominationName);
-        }
-        votedChoices[nominationName] = candidateName;
-        localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
-        localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
-        updateModalButtons();
-      })
-      .catch(() => {
-        alert("Нет соединения с сервером. Проверьте интернет.");
-        allBtns.forEach(b => b.disabled = false);
-        btn.innerText = "Проголосовать";
-      });
+           // Отправляем голос через скрытый iframe (обходит любые блокировки fetch)
+    const hiddenFrame = document.createElement("iframe");
+    hiddenFrame.style.display = "none";
+    hiddenFrame.src = voteUrl;
+    document.body.appendChild(hiddenFrame);
+
+    setTimeout(() => {
+      hiddenFrame.remove();
+      if (!votedNominations.includes(nominationName)) {
+        votedNominations.push(nominationName);
+      }
+      votedChoices[nominationName] = candidateName;
+      localStorage.setItem("slay_voted_noms", JSON.stringify(votedNominations));
+      localStorage.setItem("slay_voted_choices", JSON.stringify(votedChoices));
+      updateModalButtons();
+    }, 900);
   }, true);
+
 
 
   function updateModalButtons() {
